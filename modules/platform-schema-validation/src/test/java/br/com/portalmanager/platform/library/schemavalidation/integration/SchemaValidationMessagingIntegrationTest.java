@@ -99,7 +99,9 @@ class SchemaValidationMessagingIntegrationTest {
                 new DefaultApiMessageResolver(
                         repository,
                         new NoOpApiMessageCache(),
-                        PT_BR
+                        PT_BR,
+                        (key, locale) -> Optional.empty(),
+                        "schema-validation"
                 )
         );
     }
