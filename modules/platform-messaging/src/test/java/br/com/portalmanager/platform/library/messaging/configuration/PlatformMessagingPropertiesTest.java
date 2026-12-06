@@ -3,7 +3,6 @@ package br.com.portalmanager.platform.library.messaging.configuration;
 import br.com.portalmanager.platform.library.messaging.api.configuration.PlatformMessagingProperties;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,10 +17,8 @@ class PlatformMessagingPropertiesTest {
 
         assertTrue(properties.isEnabled());
         assertEquals("pt-BR", properties.getDefaultLocale());
-        assertFalse(properties.getDatasource().isEnabled());
-        assertEquals("vw_api_message", properties.getDatasource().getViewName());
         assertFalse(properties.getCache().isEnabled());
-        assertEquals(Duration.ofHours(1), properties.getCache().getTtl());
+        assertEquals("platform-messaging", properties.getCache().getNamespace());
         assertEquals(Locale.forLanguageTag("pt-BR"), properties.resolveDefaultLocale());
     }
 

@@ -12,13 +12,4 @@ public final class NoOpApiMessageCache implements ApiMessageCache {
         return Optional.empty();
     }
 
-    @Override
-    public void put(ApiMessage message) {
-        // Cache intentionally disabled.
-    }
-
-    @Override
-    public void evict(String messageKey, Locale locale) {
-        // Cache intentionally disabled.
-    }
 }

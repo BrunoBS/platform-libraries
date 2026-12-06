@@ -32,10 +32,7 @@ public class PlatformMessagingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(ApiMessageRepository.class)
-    ApiMessageRepository noOpApiMessageRepository(PlatformMessagingProperties properties) {
-        if (properties.getDatasource().isEnabled()) {
-            log.error("Platform messaging datasource is enabled but JdbcTemplate is unavailable; continuing through fallbacks");
-        }
+    ApiMessageRepository noOpApiMessageRepository() {
         return new NoOpApiMessageRepository();
     }
 

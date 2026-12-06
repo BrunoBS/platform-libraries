@@ -1,7 +1,6 @@
 package br.com.portalmanager.platform.library.messaging.internal.resolver;
 
 import br.com.portalmanager.platform.library.messaging.internal.cache.ApiMessageCache;
-import br.com.portalmanager.platform.library.messaging.api.exception.ApiMessageNotFoundException;
 import br.com.portalmanager.platform.library.messaging.api.model.ApiMessage;
 import br.com.portalmanager.platform.library.messaging.api.provider.ApiMessageProvider;
 import br.com.portalmanager.platform.library.messaging.api.repository.ApiMessageRepository;
@@ -28,19 +27,11 @@ public class DefaultApiMessageResolver implements ApiMessageResolver {
     private static final String DEFAULT_SOLUTION = "Tente novamente. Se o problema persistir, contate o suporte.";
     private static final ConcurrentMap<String, Long> LAST_FAILURE_LOG = new ConcurrentHashMap<>();
 
-    private final ApiMessageRepository repository;
     private final ApiMessageCache cache;
+    private final ApiMessageRepository repository;
     private final Locale defaultLocale;
     private final ApiMessageProvider provider;
     private final String serviceName;
-
-    public DefaultApiMessageResolver(
-            ApiMessageRepository repository,
-            ApiMessageCache cache,
-            Locale defaultLocale
-    ) {
-        this(repository, cache, defaultLocale, null, null);
-    }
 
     public DefaultApiMessageResolver(
             ApiMessageRepository repository,
@@ -73,7 +64,7 @@ public class DefaultApiMessageResolver implements ApiMessageResolver {
         for (Locale candidateLocale : localeCandidates) {
             for (String candidateKey : keyCandidates) {
                 Optional<ApiMessage> externalMessage = tryGetFromCache(candidateKey, candidateLocale)
-                        .or(() -> tryGetFromRepositoryAndCache(candidateKey, candidateLocale));
+                        .or(() -> tryGetFromRepository(candidateKey, candidateLocale));
                 if (externalMessage.isPresent()) {
                     return externalMessage.get();
                 }
@@ -102,18 +93,11 @@ public class DefaultApiMessageResolver implements ApiMessageResolver {
         }
     }
 
-    private Optional<ApiMessage> tryGetFromRepositoryAndCache(String key, Locale locale) {
+    private Optional<ApiMessage> tryGetFromRepository(String key, Locale locale) {
         try {
-            return repository.find(key, locale).map(message -> {
-                try {
-                    cache.put(message);
-                } catch (RuntimeException exception) {
-                    logFailure("cache", key, exception, "Platform messaging cache unavailable while storing message; continuing");
-                }
-                return message;
-            });
+            return repository.find(key, locale);
         } catch (RuntimeException exception) {
-            logFailure("datasource", key, exception, "Platform messaging datasource unavailable; continuing fallback");
+            logFailure("repository", key, exception, "Platform messaging repository unavailable; continuing fallback");
             return Optional.empty();
         }
     }

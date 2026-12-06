@@ -1,3 +1,2 @@
-br.com.portalmanager.platform.library.messaging.configuration.PlatformMessagingJdbcAutoConfiguration
 br.com.portalmanager.platform.library.messaging.configuration.PlatformMessagingAutoConfiguration
 br.com.portalmanager.platform.library.messaging.configuration.PlatformMessagingRedisAutoConfiguration

@@ -33,7 +33,7 @@ public class PlatformMessagingRedisAutoConfiguration {
             PlatformMessagingProperties properties,
             RedisStore redisStore
     ) {
-        return new RedisApiMessageCache(sharedStore(properties, redisStore), properties.getCache().getTtl());
+        return new RedisApiMessageCache(sharedStore(properties, redisStore));
     }
 
     @Bean

@@ -12,31 +12,6 @@ public final class PlatformTechnicalErrors {
                     500
             );
 
-    public static final PlatformErrorDefinition CACHE_TTL_INVALID =
-            new PlatformErrorDefinition(
-                    "PLT-MSG-010",
-                    "platform.messaging.cache.ttl must be greater than zero",
-                    "Configure platform.messaging.cache.ttl with a positive duration.",
-                    500
-            );
-
-    public static final PlatformErrorDefinition VIEW_NAME_REQUIRED =
-            new PlatformErrorDefinition(
-                    "PLT-MSG-002",
-                    "platform.messaging.datasource.view-name is required when the messaging datasource is enabled",
-                    "Configure platform.messaging.datasource.view-name with the SQL view used to resolve messages.",
-                    500
-            );
-
-    public static PlatformErrorDefinition invalidSqlIdentifier(String value) {
-        return new PlatformErrorDefinition(
-                "PLT-MSG-003",
-                "Invalid SQL identifier configured for platform messaging: " + value,
-                "Use only letters, numbers and underscore in platform.messaging.datasource.view-name.",
-                500
-        );
-    }
-
     public static PlatformErrorDefinition invalidMessageDefinition(String key, String reason) {
         return new PlatformErrorDefinition(
                 "PLT-MSG-004",
@@ -93,7 +68,7 @@ public final class PlatformTechnicalErrors {
         return new PlatformErrorDefinition(
                 "PLT-MSG-009",
                 "Platform message definition was not found for key '" + key + "'",
-                "Register the message key in the configured view or provide it in a platform message bundle.",
+                "Publish the message key to the Platform Messaging cache or provide it in a platform message bundle.",
                 500
         );
     }
