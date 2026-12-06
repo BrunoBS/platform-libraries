@@ -2,6 +2,8 @@ package br.com.portalmanager.platform.library.messaging.configuration;
 
 import br.com.portalmanager.platform.library.messaging.internal.cache.ApiMessageCache;
 import br.com.portalmanager.platform.library.messaging.internal.cache.NoOpApiMessageCache;
+import br.com.portalmanager.platform.library.messaging.api.cache.ApiMessageCachePublisher;
+import br.com.portalmanager.platform.library.messaging.internal.cache.NoOpApiMessageCachePublisher;
 import br.com.portalmanager.platform.library.messaging.api.exception.PlatformConfigurationException;
 import br.com.portalmanager.platform.library.messaging.internal.message.PlatformDefaultMessageProvider;
 import br.com.portalmanager.platform.library.messaging.internal.message.PlatformTechnicalErrors;
@@ -44,6 +46,12 @@ public class PlatformMessagingAutoConfiguration {
             log.error("Platform messaging cache is enabled but Redis infrastructure is unavailable; continuing through fallbacks");
         }
         return new NoOpApiMessageCache();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(ApiMessageCachePublisher.class)
+    ApiMessageCachePublisher noOpApiMessageCachePublisher() {
+        return new NoOpApiMessageCachePublisher();
     }
 
     @Bean

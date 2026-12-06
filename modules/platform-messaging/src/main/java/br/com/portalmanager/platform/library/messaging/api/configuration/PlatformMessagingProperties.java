@@ -10,6 +10,7 @@ public class PlatformMessagingProperties {
 
     public static final String DEFAULT_LOCALE = "pt-BR";
     public static final String DEFAULT_VIEW_NAME = "vw_api_message";
+    public static final String DEFAULT_CACHE_NAMESPACE = "platform-messaging";
     public static final Duration DEFAULT_CACHE_TTL = Duration.ofHours(1);
 
     private boolean enabled = true;
@@ -76,6 +77,7 @@ public class PlatformMessagingProperties {
     public static class Cache {
         private boolean enabled;
         private Duration ttl = DEFAULT_CACHE_TTL;
+        private String namespace = DEFAULT_CACHE_NAMESPACE;
 
         public boolean isEnabled() {
             return enabled;
@@ -91,6 +93,14 @@ public class PlatformMessagingProperties {
 
         public void setTtl(Duration ttl) {
             this.ttl = ttl;
+        }
+
+        public String getNamespace() {
+            return namespace;
+        }
+
+        public void setNamespace(String namespace) {
+            this.namespace = namespace;
         }
     }
 }
