@@ -54,7 +54,8 @@ class PlatformAuditAutoConfigurationTest {
     void shouldLoadTransactionalCaptureWhenEnabledAndConfigured() {
         contextRunner
                 .withPropertyValues("platform.audit.enabled=true", "platform.audit.service-name=account",
-                        "platform.audit.outbox.destination=audit")
+                        "platform.audit.outbox.destination=audit",
+                        "platform.audit.audit-service.base-url=http://localhost:8080")
                 .run(context -> {
                     assertThat(context).hasSingleBean(AuditAspect.class);
                     assertThat(context).hasSingleBean(PlatformAuditProperties.class);

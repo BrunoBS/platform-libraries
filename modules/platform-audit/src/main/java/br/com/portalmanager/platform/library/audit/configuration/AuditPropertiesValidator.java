@@ -19,6 +19,12 @@ public final class AuditPropertiesValidator {
             throw new PlatformConfigurationException(AuditTechnicalErrors.SERVICE_NAME_REQUIRED);
         }
         PlatformAuditProperties.Outbox outbox = properties.getOutbox();
+        PlatformAuditProperties.AuditService auditService = properties.getAuditService();
+        if (auditService.getBaseUrl() == null || auditService.getBaseUrl().isBlank()
+                || auditService.getStatusPath() == null || !auditService.getStatusPath().contains("{identifier}")
+                || !positive(auditService.getConnectTimeout()) || !positive(auditService.getReadTimeout())) {
+            throw new PlatformConfigurationException(AuditTechnicalErrors.AUDIT_SERVICE_CONFIGURATION_REQUIRED);
+        }
         if (outbox.getDestination() == null || outbox.getDestination().isBlank()) {
             throw new PlatformConfigurationException(AuditTechnicalErrors.OUTBOX_DESTINATION_REQUIRED);
         }
@@ -27,6 +33,7 @@ public final class AuditPropertiesValidator {
                 || outbox.getInitialAttempts() < 1
                 || outbox.getInitialAttempts() > outbox.getMaximumAttempts()
                 || outbox.getMaximumRecoveryDays() < 1
+                || outbox.getErrorRetentionDays() < 1
                 || !positive(outbox.getShortRetryDelay())
                 || !positive(outbox.getDailyRetryDelay())
                 || !positive(outbox.getProcessingLease())

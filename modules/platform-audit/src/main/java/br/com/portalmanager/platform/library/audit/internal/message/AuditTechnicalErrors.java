@@ -60,6 +60,14 @@ public final class AuditTechnicalErrors {
                     500
             );
 
+    public static final PlatformErrorDefinition AUDIT_SERVICE_CONFIGURATION_REQUIRED =
+            new PlatformErrorDefinition(
+                    "PLT-AUD-010",
+                    "The Audit Service status endpoint is not configured",
+                    "Set platform.audit.audit-service.base-url and configure a status-path containing {identifier}.",
+                    500
+            );
+
     private AuditTechnicalErrors() {
     }
 }

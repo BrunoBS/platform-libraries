@@ -1,19 +1,38 @@
 package br.com.portalmanager.platform.library.audit.api.configuration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import java.time.Duration;
 
 @ConfigurationProperties(prefix = "platform.audit")
 public class PlatformAuditProperties {
 
     private boolean enabled = true;
     private String serviceName;
+    private final AuditService auditService = new AuditService();
     private final Outbox outbox = new Outbox();
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public String getServiceName() { return serviceName; }
     public void setServiceName(String serviceName) { this.serviceName = serviceName; }
+    public AuditService getAuditService() { return auditService; }
     public Outbox getOutbox() { return outbox; }
+
+    public static class AuditService {
+        private String baseUrl;
+        private String statusPath = "/api/v1/audit/events/{identifier}/status";
+        private Duration connectTimeout = Duration.ofSeconds(2);
+        private Duration readTimeout = Duration.ofSeconds(5);
+
+        public String getBaseUrl() { return baseUrl; }
+        public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+        public String getStatusPath() { return statusPath; }
+        public void setStatusPath(String statusPath) { this.statusPath = statusPath; }
+        public Duration getConnectTimeout() { return connectTimeout; }
+        public void setConnectTimeout(Duration connectTimeout) { this.connectTimeout = connectTimeout; }
+        public Duration getReadTimeout() { return readTimeout; }
+        public void setReadTimeout(Duration readTimeout) { this.readTimeout = readTimeout; }
+    }
 
     public static class Outbox {
         private String destination;
@@ -21,6 +40,7 @@ public class PlatformAuditProperties {
         private int batchSize = 50;
         private int maximumAttempts = 10;
         private int maximumRecoveryDays = 7;
+        private int errorRetentionDays = 10;
         private int initialAttempts = 3;
         private java.time.Duration shortRetryDelay = java.time.Duration.ofMinutes(10);
         private java.time.Duration dailyRetryDelay = java.time.Duration.ofDays(1);
@@ -36,6 +56,8 @@ public class PlatformAuditProperties {
         public void setMaximumAttempts(int maximumAttempts) { this.maximumAttempts = maximumAttempts; }
         public int getMaximumRecoveryDays() { return maximumRecoveryDays; }
         public void setMaximumRecoveryDays(int maximumRecoveryDays) { this.maximumRecoveryDays = maximumRecoveryDays; }
+        public int getErrorRetentionDays() { return errorRetentionDays; }
+        public void setErrorRetentionDays(int errorRetentionDays) { this.errorRetentionDays = errorRetentionDays; }
         public int getInitialAttempts() { return initialAttempts; }
         public void setInitialAttempts(int initialAttempts) { this.initialAttempts = initialAttempts; }
         public java.time.Duration getShortRetryDelay() { return shortRetryDelay; }

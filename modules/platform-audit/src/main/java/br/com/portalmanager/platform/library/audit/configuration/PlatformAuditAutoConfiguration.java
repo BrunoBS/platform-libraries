@@ -9,6 +9,7 @@ import br.com.portalmanager.platform.library.audit.internal.event.AuditEventFact
 import br.com.portalmanager.platform.library.audit.internal.outbox.AuditOutboxAppender;
 import br.com.portalmanager.platform.library.audit.internal.outbox.AuditOutboxAfterCommitListener;
 import br.com.portalmanager.platform.library.audit.internal.outbox.AuditOutboxProcessor;
+import br.com.portalmanager.platform.library.audit.internal.outbox.AuditServiceClient;
 import br.com.portalmanager.platform.library.audit.api.contract.outbox.AuditOutboxRepository;
 import br.com.portalmanager.platform.library.audit.internal.outbox.AuditOutboxSchedulers;
 import br.com.portalmanager.platform.library.objectstorage.api.configuration.ObjectStorageAutoConfiguration;
@@ -29,6 +30,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.repository.support.Repositories;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
 @AutoConfiguration(after = ObjectStorageAutoConfiguration.class)
@@ -92,14 +94,22 @@ public class PlatformAuditAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    AuditServiceClient auditServiceClient(ObjectProvider<RestClient.Builder> builder, PlatformAuditProperties properties) {
+        return new AuditServiceClient(builder.getIfAvailable(RestClient::builder), properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
     AuditOutboxProcessor auditOutboxProcessor(
             AuditOutboxRepository<?> repository,
             ObjectStorageClient objectStorageClient,
+            AuditServiceClient auditServiceClient,
             PlatformAuditProperties properties,
             ObjectMapper objectMapper,
             PlatformTransactionManager transactionManager
     ) {
-        return new AuditOutboxProcessor(repository, objectStorageClient, properties, objectMapper, transactionManager);
+        return new AuditOutboxProcessor(repository, objectStorageClient, auditServiceClient,
+                properties, objectMapper, transactionManager);
     }
 
     @Bean

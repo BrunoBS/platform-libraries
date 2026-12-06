@@ -1,6 +1,7 @@
 package br.com.portalmanager.platform.library.audit.internal.outbox;
 
 import br.com.portalmanager.platform.library.audit.api.configuration.PlatformAuditProperties;
+import br.com.portalmanager.platform.library.audit.api.contract.model.AuditOutboxStatus;
 import br.com.portalmanager.platform.library.audit.api.contract.model.AuditContext;
 import br.com.portalmanager.platform.library.audit.api.annotation.Auditable;
 import br.com.portalmanager.platform.library.audit.api.annotation.AuditAttribute;
@@ -64,7 +65,8 @@ class AuditOutboxHeaderLocalStackIT {
                 ObjectStorageClient storage = new S3ObjectStorageClient(s3, mock(S3Presigner.class), properties);
                 AuditOutboxRepository<AuditOutboxProcessorTest.Entry> repository = AuditOutboxProcessorTest.repository();
                 AuditOutboxProcessorTest.processor(repository, storage, entry).processNew(entry.getIdentifier());
-                verify(repository).deleteByIdentifier(entry.getIdentifier());
+                verify(repository).waitForAudit(eq(entry.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
+                        eq(AuditOutboxStatus.WAITING_AUDIT), any());
                 ObjectMetadata head = storage.head(ObjectReference.current("audit", key));
                 assertThat(head.reference().versionId()).isNotBlank().isNotEqualTo("null");
                 assertThat(AuditOutboxProcessorTest.JSON.readTree(head.metadata().get("audit-metadata"))).isEqualTo(AuditOutboxProcessorTest.JSON.readTree(AuditOutboxProcessorTest.JSON.writeValueAsString(entry.getMetadata())));
@@ -89,7 +91,8 @@ class AuditOutboxHeaderLocalStackIT {
                 AuditOutboxProcessorTest.Entry next = new AuditOutboxProcessorTest.Entry(nextCaptured.payload(), nextCaptured.metadata());
                 AuditOutboxRepository<AuditOutboxProcessorTest.Entry> nextRepository = AuditOutboxProcessorTest.repository();
                 AuditOutboxProcessorTest.processor(nextRepository, storage, next).processNew(next.getIdentifier());
-                verify(nextRepository).deleteByIdentifier(next.getIdentifier());
+                verify(nextRepository).waitForAudit(eq(next.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
+                        eq(AuditOutboxStatus.WAITING_AUDIT), any());
                 ObjectMetadata latest = storage.head(ObjectReference.current("audit", key));
                 assertThat(latest.reference().versionId()).isNotBlank().isNotEqualTo(head.reference().versionId());
                 assertThat(latest.metadata().get("audit-event-id")).isEqualTo(next.getIdentifier());

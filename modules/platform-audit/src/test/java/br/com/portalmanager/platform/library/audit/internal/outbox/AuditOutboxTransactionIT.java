@@ -50,6 +50,7 @@ import static org.mockito.Mockito.when;
                 "platform.audit.enabled=true",
                 "platform.audit.service-name=transaction-test",
                 "platform.audit.outbox.destination=audit",
+                "platform.audit.audit-service.base-url=http://localhost:8080",
                 "platform.object-storage.provider=AWS",
                 "platform.object-storage.region=us-east-1",
                 "platform.object-storage.destinations.audit.bucket=audit-test",

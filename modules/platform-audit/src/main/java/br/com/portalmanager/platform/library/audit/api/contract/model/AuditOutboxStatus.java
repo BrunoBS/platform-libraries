@@ -4,6 +4,7 @@ package br.com.portalmanager.platform.library.audit.api.contract.model;
 public enum AuditOutboxStatus {
     PENDING,
     PROCESSING,
+    WAITING_AUDIT,
     RETRY,
     ERROR
 }

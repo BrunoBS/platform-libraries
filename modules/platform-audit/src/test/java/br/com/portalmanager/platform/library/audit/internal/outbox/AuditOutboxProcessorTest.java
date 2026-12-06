@@ -42,12 +42,12 @@ class AuditOutboxProcessorTest {
     static AuditOutboxProcessor processor(AuditOutboxRepository<Entry> repository, ObjectStorageClient storage, Entry entry) {
         when(repository.findByIdentifier(entry.getIdentifier())).thenReturn(Optional.of(entry));
         when(repository.claim(eq(entry.getIdentifier()), anyList(), eq(AuditOutboxStatus.PROCESSING),
-                any(Instant.class), any(Instant.class), anyInt())).thenReturn(1);
+                any(Instant.class), any(Instant.class))).thenReturn(1);
         PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
         when(transactions.getTransaction(any(TransactionDefinition.class))).thenAnswer(ignored -> new SimpleTransactionStatus());
         PlatformAuditProperties properties = new PlatformAuditProperties();
         properties.getOutbox().setDestination("audit");
-        return new AuditOutboxProcessor(repository, storage, properties, JSON, transactions);
+        return new AuditOutboxProcessor(repository, storage, mock(AuditServiceClient.class), properties, JSON, transactions);
     }
 
     static final class Entry extends AuditOutboxEntity {
@@ -81,7 +81,8 @@ class AuditOutboxProcessorTest {
         assertThat(JSON.readTree(headers.get("audit-metadata"))).isEqualTo(entry.getMetadata());
         assertThat(headers.get("audit-metadata")).contains("\\u00E9");
         assertThat(headers.values()).allMatch(value -> value.chars().allMatch(c -> c >= 32 && c < 127));
-        verify(repository).deleteByIdentifier(entry.getIdentifier());
+        verify(repository).waitForAudit(eq(entry.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
+                eq(AuditOutboxStatus.WAITING_AUDIT), any(Instant.class));
     }
 
     @Test void oversizedMetadataIsNotTruncatedUploadedOrAcknowledged() {
@@ -90,7 +91,7 @@ class AuditOutboxProcessorTest {
         verifyNoInteractions(storage);
         verify(repository, never()).deleteByIdentifier(anyString());
         verify(repository).scheduleRetry(eq(oversized.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
-                eq(AuditOutboxStatus.RETRY), any(Instant.class));
+                eq(AuditOutboxStatus.PENDING), any(Instant.class));
     }
 
     @Test void missingBusinessMetadataDoesNotUploadOrDeleteOutbox() {
@@ -98,18 +99,21 @@ class AuditOutboxProcessorTest {
         processor(repository, storage, missing).processNew(missing.getIdentifier());
         verifyNoInteractions(storage);
         verify(repository, never()).deleteByIdentifier(anyString());
+        verify(repository).scheduleRetry(eq(missing.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
+                eq(AuditOutboxStatus.PENDING), any(Instant.class));
     }
 
     @Test void recoveryRequiresAllHeadersEvenWhenSnapshotHashAndIdMatch() {
         recovery(false);
         verify(repository, never()).deleteByIdentifier(anyString());
         verify(repository).scheduleRetry(eq(entry.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
-                eq(AuditOutboxStatus.RETRY), any(Instant.class));
+                eq(AuditOutboxStatus.PENDING), any(Instant.class));
     }
 
     @Test void recoveryAcknowledgesCompleteMatchingSnapshotAndMetadata() {
         recovery(true);
-        verify(repository).deleteByIdentifier(entry.getIdentifier());
+        verify(repository).waitForAudit(eq(entry.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
+                eq(AuditOutboxStatus.WAITING_AUDIT), any(Instant.class));
     }
 
     @Test void absentResourceIdentifierDoesNotUploadUnderAnEventIdFallback() {
@@ -118,7 +122,7 @@ class AuditOutboxProcessorTest {
         verifyNoInteractions(storage);
         verify(repository, never()).deleteByIdentifier(anyString());
         verify(repository).scheduleRetry(eq(missing.getIdentifier()), eq(AuditOutboxStatus.PROCESSING),
-                eq(AuditOutboxStatus.RETRY), any(Instant.class));
+                eq(AuditOutboxStatus.PENDING), any(Instant.class));
     }
 
     private void recovery(boolean matchingMetadata) {
